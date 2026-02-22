@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCNA AI Tutor — by Kanchana Ishodhara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a12;
+  --surface: #0d1420;
+  --surface2: #131d2e;
+  --border: #1a2d4a;
+  --border2: #243d5f;
+  --accent: #00c8ff;
+  --accent2: #0055ff;
+  --green: #00e87a;
+  --orange: #ff5e35;
+  --gold: #ffc94d;
+  --text: #dce8f5;
+  --muted: #5a7a99;
+  --glow-blue: 0 0 24px rgba(0,200,255,0.25);
+  --glow-green: 0 0 20px rgba(0,232,122,0.2);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ─── ANIMATED BACKGROUND ─── */
+.bg-canvas {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 15%, rgba(0,85,255,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 85%, rgba(0,200,255,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 50% 50%, rgba(0,232,122,0.02) 0%, transparent 70%);
+}
+
+.grid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,200,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ─── SETUP SCREEN ─── */
+#setup-screen {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg);
+}
+
+.setup-card {
+  width: min(480px, 95vw);
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6), var(--glow-blue);
+  animation: fadeUp 0.5s ease;
+}
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+.setup-logo {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 28px;
+}
+
+.setup-logo-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; box-shadow: var(--glow-blue);
+}
+
+.setup-logo-text h1 {
+  font-size: 22px; font-weight: 800; color: var(--accent);
+  letter-spacing: -0.5px;
+}
+.setup-logo-text p { font-size: 12px; color: var(--muted); }
+
+.setup-steps {
+  display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px;
+}
+
+.setup-step {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px; border-radius: 10px;
+  background: var(--surface2); border: 1px solid var(--border);
+}
+
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.step-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+.step-text a { color: var(--accent); text-decoration: none; }
+.step-text a:hover { text-decoration: underline; }
+.step-text strong { color: var(--accent); }
+
+.input-label {
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  letter-spacing: 1px; text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 8px;
+}
+
+.api-input {
+  width: 100%; padding: 12px 16px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 12px; color: var(--text);
+  font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  outline: none; transition: all 0.2s;
+  margin-bottom: 12px;
+}
+.api-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,200,255,0.1); }
+.api-input::placeholder { color: var(--muted); }
+
+.start-btn {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  border: none; border-radius: 12px; color: white;
+  font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: var(--glow-blue);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.start-btn:hover { transform: translateY(-1px); box-shadow: 0 0 32px rgba(0,200,255,0.4); }
+
+.privacy-note {
+  margin-top: 14px; text-align: center;
+  font-size: 11px; color: var(--muted); line-height: 1.6;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.creator-bar {
+  margin-top: 20px; padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+
+.creator-badge {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 20px;
+  background: rgba(255,201,77,0.08); border: 1px solid rgba(255,201,77,0.2);
+}
+
+.creator-badge span:first-child { font-size: 14px; }
+.creator-name {
+  font-size: 12px; font-weight: 700; color: var(--gold);
+  letter-spacing: 0.5px;
+}
+.creator-sub { font-size: 10px; color: var(--muted); }
+
+/* ─── MAIN APP ─── */
+#app { 
+  position: relative; z-index: 1; height: 100vh;
+  display: grid; grid-template-rows: 58px 1fr;
+  display: none;
+}
+
+/* Header */
+.header {
+  grid-row: 1; display: flex; align-items: center; gap: 12px;
+  padding: 0 18px;
+  background: rgba(6,10,18,0.97);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  position: relative; z-index: 50;
+}
+
+.hamburger {
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.2s; flex-shrink: 0;
+}
+.hamburger:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,200,255,0.06); }
+
+.header-logo {
+  display: flex; align-items: center; gap: 9px;
+}
+.header-logo-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; box-shadow: var(--glow-blue); flex-shrink: 0;
+}
+.header-logo-text {
+  font-size: 17px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px;
+}
+.header-logo-text span { color: var(--text); }
+
+.header-topic-badge {
+  padding: 3px 10px; border-radius: 20px;
+  background: rgba(0,85,255,0.15); border: 1px solid rgba(0,85,255,0.3);
+  font-size: 11px; color: var(--accent); font-family: 'JetBrains Mono', monospace;
+  display: none;
+}
+
+.header-right {
+  margin-left: auto; display: flex; align-items: center; gap: 12px;
+}
+
+.score-display {
+  display: flex; gap: 10px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+}
+.sc { display: flex; align-items: center; gap: 4px; }
+.sc .v { font-weight: 700; }
+.sc.g .v { color: var(--green); }
+.sc.r .v { color: var(--orange); }
+.sc .l { color: var(--muted); font-size: 10px; }
+
+.online-badge {
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 20px;
+  background: rgba(0,232,122,0.08); border: 1px solid rgba(0,232,122,0.25);
+  font-size: 11px; color: var(--green); font-family: 'JetBrains Mono', monospace;
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+.change-key-btn {
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  padding: 4px 10px; border-radius: 8px; font-size: 11px;
+  cursor: pointer; font-family: 'JetBrains Mono', monospace;
+  transition: all 0.2s;
+}
+.change-key-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Body layout */
+.body-wrap {
+  display: flex; overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 0; overflow: hidden; transition: width 0.3s cubic-bezier(.4,0,.2,1);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sidebar.open { width: 260px; }
+
+.sidebar-inner {
+  width: 260px; padding: 14px 10px;
+  display: flex; flex-direction: column; gap: 4px;
+  overflow-y: auto; height: 100%;
+}
+.sidebar-inner::-webkit-scrollbar { width: 3px; }
+.sidebar-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.mode-tabs {
+  display: flex; gap: 3px; padding: 4px;
+  background: var(--surface2); border-radius: 11px;
+  margin: 0 2px 10px;
+}
+.mode-tab {
+  flex: 1; padding: 7px 4px; border: none; border-radius: 8px;
+  cursor: pointer; font-family: 'Outfit', sans-serif;
+  font-size: 12px; font-weight: 700; transition: all 0.2s;
+  background: none; color: var(--muted);
+}
+.mode-tab.active {
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  color: white; box-shadow: 0 2px 12px rgba(0,85,255,0.4);
+}
+
+.sb-section {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--muted); letter-spacing: 2px;
+  text-transform: uppercase; padding: 8px 10px 4px;
+}
+
+.topic-btn {
+  width: 100%; background: none; border: 1px solid transparent;
+  color: var(--text); padding: 8px 10px; border-radius: 9px;
+  cursor: pointer; text-align: left; font-family: 'Outfit', sans-serif;
+  font-size: 13px; display: flex; align-items: center; gap: 9px;
+  transition: all 0.18s;
+}
+.topic-btn:hover {
+  background: rgba(0,200,255,0.06); border-color: rgba(0,200,255,0.15);
+  color: var(--accent);
+}
+.topic-btn.active {
+  background: rgba(0,85,255,0.12); border-color: rgba(0,85,255,0.35);
+  color: var(--accent);
+}
+.ti { font-size: 15px; flex-shrink: 0; }
+
+.sb-divider { height: 1px; background: var(--border); margin: 8px 4px; }
+
+.action-btn {
+  width: 100%; background: none; border: 1px solid transparent;
+  color: var(--muted); padding: 8px 10px; border-radius: 9px;
+  cursor: pointer; text-align: left; font-family: 'Outfit', sans-serif;
+  font-size: 13px; display: flex; align-items: center; gap: 9px;
+  transition: all 0.18s;
+}
+.action-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+
+/* Sidebar footer */
+.sb-footer {
+  margin-top: auto; padding: 12px 10px 4px;
+  border-top: 1px solid var(--border);
+}
+.sb-creator {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  border-radius: 10px; background: rgba(255,201,77,0.06);
+  border: 1px solid rgba(255,201,77,0.15);
+}
+.sb-creator-icon { font-size: 18px; }
+.sb-creator-info { flex: 1; }
+.sb-creator-name { font-size: 12px; font-weight: 700; color: var(--gold); }
+.sb-creator-role { font-size: 10px; color: var(--muted); }
+
+/* Chat area */
+.chat-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.chat-area {
+  flex: 1; overflow-y: auto; padding: 20px 18px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.chat-area::-webkit-scrollbar { width: 4px; }
+.chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Welcome */
+.welcome {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%; gap: 16px;
+  text-align: center; padding: 30px;
+  animation: fadeUp 0.5s ease;
+}
+.welcome-icon {
+  width: 72px; height: 72px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; box-shadow: 0 0 50px rgba(0,200,255,0.3);
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+.welcome-title {
+  font-size: clamp(22px, 4vw, 30px); font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.2; letter-spacing: -0.5px;
+}
+.welcome-sub { color: var(--muted); font-size: 14px; max-width: 380px; line-height: 1.6; }
+
+.starter-chips {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; max-width: 560px; margin-top: 6px;
+}
+.chip {
+  padding: 8px 15px; border: 1px solid var(--border2);
+  border-radius: 20px; background: var(--surface2);
+  font-size: 12px; cursor: pointer; transition: all 0.2s;
+  font-family: 'Outfit', sans-serif; color: var(--text);
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,200,255,0.06); transform: translateY(-1px); }
+.chip.quiz-chip {
+  border-color: rgba(0,200,255,0.3); color: var(--accent);
+  background: rgba(0,200,255,0.06);
+}
+
+.creator-watermark {
+  margin-top: 4px; font-size: 11px; color: var(--muted);
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.creator-watermark .gold { color: var(--gold); font-weight: 700; }
+
+/* Messages */
+.msg {
+  display: flex; gap: 10px;
+  animation: msgIn 0.3s cubic-bezier(.4,0,.2,1);
+}
+@keyframes msgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.msg.user { flex-direction: row-reverse; }
+
+.avatar {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+}
+.avatar.ai { background: linear-gradient(135deg, var(--accent2), var(--accent)); box-shadow: var(--glow-blue); }
+.avatar.user { background: linear-gradient(135deg, #c62828, var(--orange)); }
+
+.bubble {
+  max-width: min(74%, 600px); padding: 11px 15px;
+  border-radius: 14px; font-size: 14px; line-height: 1.65;
+}
+.msg.ai .bubble {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-top-left-radius: 4px;
+}
+.msg.user .bubble {
+  background: linear-gradient(135deg, var(--accent2), #003dd4);
+  border-top-right-radius: 4px; color: white;
+}
+
+.bubble code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(0,200,255,0.1); border: 1px solid rgba(0,200,255,0.2);
+  padding: 1px 6px; border-radius: 4px; font-size: 12px; color: var(--accent);
+}
+.msg.user .bubble code { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.2); color: white; }
+
+.bubble pre {
+  font-family: 'JetBrains Mono', monospace;
+  background: #0d1117; border: 1px solid #30363d;
+  border-radius: 8px; padding: 12px 14px;
+  font-size: 12px; color: var(--green);
+  overflow-x: auto; margin: 8px 0; line-height: 1.5;
+  white-space: pre-wrap;
+}
+.bubble strong { color: var(--accent); font-weight: 700; }
+.msg.user .bubble strong { color: #90d8ff; }
+
+/* Typing indicator */
+.typing-wrap { display: flex; gap: 10px; }
+.typing-bubble {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 14px; border-top-left-radius: 4px;
+  padding: 13px 16px; display: flex; gap: 5px; align-items: center;
+}
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  animation: tdot 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes tdot { 0%,100%{transform:translateY(0);opacity:0.4} 50%{transform:translateY(-6px);opacity:1} }
+
+/* Quiz card */
+.quiz-card {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 20px; max-width: min(74%, 620px);
+}
+.quiz-q {
+  font-size: 14px; font-weight: 700; color: var(--accent);
+  margin-bottom: 14px; line-height: 1.5;
+}
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  padding: 10px 14px; border: 1px solid var(--border);
+  border-radius: 9px; cursor: pointer; transition: all 0.18s;
+  font-size: 13px; background: none; color: var(--text);
+  text-align: left; font-family: 'Outfit', sans-serif; line-height: 1.4;
+}
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--accent); background: rgba(0,200,255,0.06); color: var(--accent);
+}
+.quiz-opt.correct { border-color: var(--green) !important; background: rgba(0,232,122,0.1) !important; color: var(--green) !important; }
+.quiz-opt.wrong { border-color: var(--orange) !important; background: rgba(255,94,53,0.1) !important; color: var(--orange) !important; }
+
+.quiz-feedback {
+  margin-top: 12px; padding: 12px 14px;
+  border-radius: 10px; font-size: 13px; line-height: 1.55;
+}
+.quiz-feedback.correct { background: rgba(0,232,122,0.07); border: 1px solid rgba(0,232,122,0.25); }
+.quiz-feedback.wrong { background: rgba(255,94,53,0.07); border: 1px solid rgba(255,94,53,0.25); }
+.fb-label { font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+.fb-label.c { color: var(--green); }
+.fb-label.w { color: var(--orange); }
+.fb-explain { color: var(--text); }
+
+.next-btn {
+  margin-top: 12px; padding: 8px 20px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  border: none; border-radius: 8px; color: white;
+  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+}
+.next-btn:hover { transform: translateY(-1px); box-shadow: var(--glow-blue); }
+
+/* Input area */
+.input-area {
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.quick-btns {
+  display: flex; gap: 7px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.qb {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; padding: 4px 12px;
+  border: 1px solid var(--border); border-radius: 20px;
+  background: none; color: var(--muted); cursor: pointer; transition: all 0.18s;
+}
+.qb:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,200,255,0.05); }
+.qb.hl { border-color: rgba(0,200,255,0.3); color: var(--accent); background: rgba(0,200,255,0.05); }
+
+.input-row { display: flex; gap: 8px; align-items: flex-end; }
+
+textarea.chat-in {
+  flex: 1; background: var(--surface2);
+  border: 1px solid var(--border2); border-radius: 12px;
+  padding: 11px 15px; color: var(--text);
+  font-family: 'Outfit', sans-serif; font-size: 14px;
+  resize: none; outline: none; transition: border-color 0.2s;
+  max-height: 110px; min-height: 44px; line-height: 1.5;
+}
+textarea.chat-in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,200,255,0.08); }
+textarea.chat-in::placeholder { color: var(--muted); }
+
+.send-btn {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; transition: all 0.2s; box-shadow: var(--glow-blue);
+}
+.send-btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.04); box-shadow: 0 0 28px rgba(0,200,255,0.4); }
+.send-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* Footer bar */
+.footer-bar {
+  text-align: center; padding: 6px;
+  font-size: 10px; color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.footer-bar .gold { color: var(--gold); font-weight: 700; }
+
+/* Overlay for mobile */
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0; z-index: 40;
+  background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);
+}
+
+/* Error toast */
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: #3d1010; border: 1px solid #ff5e35; color: #ff9a7a;
+  padding: 10px 20px; border-radius: 10px; font-size: 13px;
+  z-index: 999; animation: fadeUp 0.3s ease; display: none;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .sidebar-overlay { display: block; }
+  .score-display .l { display: none; }
+  .change-key-btn { display: none; }
+  .online-badge { display: none; }
+  .creator-watermark { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grid"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════ SETUP SCREEN ══════════════ -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-logo">
+      <div class="setup-logo-icon">🌐</div>
+      <div class="setup-logo-text">
+        <h1>CCNA AI Tutor</h1>
+        <p>Powered by Claude AI • Free to use</p>
+      </div>
+    </div>
+
+    <div class="setup-steps">
+      <div class="setup-step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Free API Key</strong> එකක් ගන්න:<br>
+          <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → Sign Up → API Keys → Create Key
+        </div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          API Key paste කරලා <strong>Start Learning</strong> click කරන්න
+        </div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          Chat කරන්න, quiz කරන්න, CCNA <strong>pass</strong> කරන්න! 🎯
+        </div>
+      </div>
+    </div>
+
+    <div class="input-label">Your Anthropic API Key</div>
+    <input type="password" class="api-input" id="api-key-input"
+      placeholder="sk-ant-api03-..." autocomplete="off"
+      onkeydown="if(event.key==='Enter') startApp()"
+    />
+    <button class="start-btn" onclick="startApp()">
+      🚀 Start Learning — CCNA AI Tutor
+    </button>
+
+    <div class="privacy-note">
+      🔒 Your API key is stored only in this browser session.<br>
+      It is never sent anywhere except directly to Anthropic's API.
+    </div>
+
+    <div class="creator-bar">
+      <div class="creator-badge">
+        <span>⭐</span>
+        <div>
+          <div class="creator-name">KANCHANA ISHODHARA</div>
+          <div class="creator-sub">Created for CCNA Students · Sri Lanka 🇱🇰</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div id="app">
+  <div class="bg-canvas"></div>
+  <div class="grid"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <button class="hamburger" onclick="toggleSidebar()" title="Menu">☰</button>
+    <div class="header-logo">
+      <div class="header-logo-icon">🌐</div>
+      <div class="header-logo-text">CCNA<span>·AI</span></div>
+    </div>
+    <div class="header-topic-badge" id="topic-badge">All Topics</div>
+
+    <div class="header-right">
+      <div class="score-display">
+        <div class="sc g"><span class="v" id="sc-c">0</span><span class="l"> correct</span></div>
+        <div class="sc r"><span class="v" id="sc-w">0</span><span class="l"> wrong</span></div>
+      </div>
+      <div class="online-badge"><div class="dot"></div>AI Live</div>
+      <button class="change-key-btn" onclick="changeKey()">⚙ API Key</button>
+    </div>
+  </header>
+
+  <div class="body-wrap">
+    <!-- Sidebar overlay (mobile) -->
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+        <!-- Mode -->
+        <div class="mode-tabs">
+          <button class="mode-tab active" id="tab-chat" onclick="setMode('chat')">💬 Chat</button>
+          <button class="mode-tab" id="tab-quiz" onclick="setMode('quiz')">🧪 Quiz</button>
+        </div>
+
+        <div class="sb-section">Topics</div>
+        <button class="topic-btn active" id="topic-all" onclick="setTopic('all','All Topics',this)"><span class="ti">🌐</span>All Topics</button>
+        <button class="topic-btn" onclick="setTopic('osi','OSI Model',this)"><span class="ti">📚</span>OSI Model</button>
+        <button class="topic-btn" onclick="setTopic('subnetting','Subnetting',this)"><span class="ti">🔢</span>Subnetting</button>
+        <button class="topic-btn" onclick="setTopic('vlan','VLANs & Trunking',this)"><span class="ti">🔀</span>VLANs & Trunking</button>
+        <button class="topic-btn" onclick="setTopic('routing','Routing / OSPF',this)"><span class="ti">🗺️</span>Routing / OSPF</button>
+        <button class="topic-btn" onclick="setTopic('stp','STP',this)"><span class="ti">🌲</span>STP</button>
+        <button class="topic-btn" onclick="setTopic('acl','ACLs',this)"><span class="ti">🔒</span>ACLs</button>
+        <button class="topic-btn" onclick="setTopic('nat','NAT / PAT',this)"><span class="ti">🔄</span>NAT / PAT</button>
+        <button class="topic-btn" onclick="setTopic('wireless','Wireless',this)"><span class="ti">📡</span>Wireless</button>
+        <button class="topic-btn" onclick="setTopic('automation','Automation',this)"><span class="ti">🤖</span>Automation</button>
+
+        <div class="sb-divider"></div>
+        <div class="sb-section">Quick Actions</div>
+        <button class="action-btn" onclick="sendChat('Simple real-world example දෙන්නකෝ current topic ගැන')"><span class="ti">💡</span>Simple Example</button>
+        <button class="action-btn" onclick="sendChat('Exam tips දෙන්නකෝ, commonly asked questions ගැනත් කියන්න')"><span class="ti">🎯</span>Exam Tips</button>
+        <button class="action-btn" onclick="sendChat('ASCII diagram ලෙස explain කරන්නකෝ')"><span class="ti">📊</span>Draw Diagram</button>
+        <button class="action-btn" onclick="sendChat('Cisco IOS commands list කරන්නකෝ topic ගැන')"><span class="ti">⌨️</span>IOS Commands</button>
+        <button class="action-btn" onclick="startQuiz()"><span class="ti">🧪</span>Random Quiz</button>
+        <button class="action-btn" onclick="clearChat()"><span class="ti">🗑️</span>Clear Chat</button>
+
+        <div class="sb-footer">
+          <div class="sb-creator">
+            <div class="sb-creator-icon">⭐</div>
+            <div class="sb-creator-info">
+              <div class="sb-creator-name">KANCHANA ISHODHARA</div>
+              <div class="sb-creator-role">CCNA AI Tutor · Sri Lanka 🇱🇰</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Chat -->
+    <div class="chat-wrap">
+      <div class="chat-area" id="chat-area">
+        <div class="welcome" id="welcome-screen">
+          <div class="welcome-icon">🌐</div>
+          <div class="welcome-title">CCNA AI Tutor</div>
+          <div class="welcome-sub">
+            ඔබේ personal CCNA tutor! Concepts, diagrams, quizzes, IOS commands — ඕනෑ දෙයක් AI ම explain කරනවා 🎯
+          </div>
+          <div class="starter-chips" id="starter-chips">
+            <div class="chip" onclick="sendChat('OSI Model 7 layers explain කරන්න, each layer ගේ function ගැන')">📚 OSI Model Explain</div>
+            <div class="chip" onclick="sendChat('192.168.1.0/24 subnetting step by step explain කරන්න')">🔢 Subnetting Steps</div>
+            <div class="chip" onclick="sendChat('OSPF vs EIGRP — difference ගැන exam-focused explain කරන්න')">🗺️ OSPF vs EIGRP</div>
+            <div class="chip" onclick="sendChat('VLAN trunk port configure කරන්නේ කොහොමද? IOS commands සහිතව')">🔀 VLAN Configure</div>
+            <div class="chip" onclick="sendChat('CCNA 200-301 exam ගේ top 10 important topics list කරන්න')">🎯 Top Exam Topics</div>
+            <div class="chip" onclick="sendChat('STP root bridge election process explain කරන්න ASCII diagram ලෙස')">🌲 STP Diagram</div>
+            <div class="chip quiz-chip" onclick="startQuiz()">🧪 Quiz Start කරන්න</div>
+          </div>
+          <div class="creator-watermark">
+            <span>✨</span>
+            <span>Created by</span>
+            <span class="gold">KANCHANA ISHODHARA</span>
+            <span>for CCNA students 🇱🇰</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="input-area">
+        <div class="quick-btns">
+          <button class="qb" onclick="sendChat('Example දෙන්නකෝ')">+ Example</button>
+          <button class="qb" onclick="sendChat('සිංහලෙන් explain කරන්නකෝ')">+ සිංහල</button>
+          <button class="qb" onclick="sendChat('IOS command list කරන්නකෝ')">+ Commands</button>
+          <button class="qb" onclick="sendChat('Exam question type ගැන කියන්නකෝ')">+ Exam Q</button>
+          <button class="qb hl" onclick="startQuiz()">🧪 Quiz</button>
+        </div>
+        <div class="input-row">
+          <textarea class="chat-in" id="chat-input"
+            placeholder="CCNA ගැන ඕනෑ දෙයක් අහන්න... (Enter = send, Shift+Enter = new line)"
+            rows="1"
+            onkeydown="handleKey(event)"
+            oninput="autoResize(this)"
+          ></textarea>
+          <button class="send-btn" id="send-btn" onclick="doSend()" title="Send">➤</button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer-bar">
+        <span>⭐</span>
+        <span>Created by</span>
+        <span class="gold">KANCHANA ISHODHARA</span>
+        <span>•</span>
+        <span>CCNA AI Tutor</span>
+        <span>•</span>
+        <span>Powered by Claude AI</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────
+//  STATE
+// ──────────────────────────────────
+let apiKey = '';
+let chatHistory = [];
+let currentTopic = 'all';
+let currentMode = 'chat';
+let correct = 0, wrong = 0;
+let loading = false;
+let sidebarOpen = false;
+
+const TOPIC_CONTEXT = {
+  all: 'any CCNA 200-301 topic',
+  osi: 'OSI Model layers, TCP/IP model, encapsulation, protocols per layer',
+  subnetting: 'IP subnetting, CIDR, VLSM, binary conversions, subnet calculations',
+  vlan: 'VLANs, 802.1Q trunking, VTP, inter-VLAN routing, native VLAN',
+  routing: 'OSPF, EIGRP, RIP, static routing, route selection, administrative distance, route summarization',
+  stp: 'Spanning Tree Protocol, RSTP, port states, root bridge election, BPDU, port roles',
+  acl: 'Standard & Extended ACLs, named ACLs, wildcard masks, ACL placement',
+  nat: 'NAT, PAT, static NAT, dynamic NAT, inside/outside local/global addresses',
+  wireless: '802.11 standards (a/b/g/n/ac/ax), WLC, CAPWAP, wireless security WPA2/WPA3',
+  automation: 'SDN, DNA Center, REST APIs, Python networking, JSON, NETCONF, YANG, Ansible'
+};
+
+const SYSTEM_PROMPT = `You are an expert CCNA networking tutor for Sri Lankan students preparing for the CCNA 200-301 exam.
+
+STYLE RULES:
+- Mix English and Sinhala naturally (Singlish style) — like a Sri Lankan friend teaching you
+- Use **bold** for ALL key networking terms and important concepts
+- Use ASCII diagrams when they help visualize concepts (routers, switches, packets, etc.)
+- Always mention relevant OSI layers
+- For CLI commands use \`command\` format, for configs use code blocks
+- Be encouraging, friendly, exam-focused
+- End with a helpful tip or exam reminder when appropriate`;
+
+// ──────────────────────────────────
+//  SETUP / APP START
+// ──────────────────────────────────
+function startApp() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key.startsWith('sk-ant')) {
+    showToast('❌ Valid API Key enter කරන්න (sk-ant- ලෙස start වෙනවා)');
+    return;
+  }
+  apiKey = key;
+  sessionStorage.setItem('ccna_api_key', key);
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'grid';
+}
+
+function changeKey() {
+  apiKey = '';
+  sessionStorage.removeItem('ccna_api_key');
+  document.getElementById('api-key-input').value = '';
+  document.getElementById('setup-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+// Auto-restore key from session
+window.onload = () => {
+  const saved = sessionStorage.getItem('ccna_api_key');
+  if (saved && saved.startsWith('sk-ant')) {
+    apiKey = saved;
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'grid';
+  }
+};
+
+// ──────────────────────────────────
+//  CLAUDE API
+// ──────────────────────────────────
+async function callClaude(messages, isJson = false) {
+  const sys = SYSTEM_PROMPT + `\n\nCurrent topic focus: ${TOPIC_CONTEXT[currentTopic]}`;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-calls': 'true' },
+    body: JSON.stringify({ model: 'claude-opus-4-6', max_tokens: 1000, system: sys, messages })
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error?.message || 'API Error');
+  }
+  const data = await res.json();
+  return data.content?.[0]?.text || '';
+}
+
+// ──────────────────────────────────
+//  CHAT
+// ──────────────────────────────────
+async function sendChat(text) {
+  text = text.trim();
+  if (!text || loading) return;
+  loading = true;
+
+  removeWelcome();
+  addMsg('user', text);
+  chatHistory.push({ role: 'user', content: text });
+
+  const typing = addTyping();
+  setLoading(true);
+
+  try {
+    const reply = await callClaude(chatHistory);
+    typing.remove();
+    addMsg('ai', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    typing.remove();
+    addMsg('ai', `⚠️ Error: ${e.message}`);
+  }
+
+  loading = false;
+  setLoading(false);
+}
+
+// ──────────────────────────────────
+//  QUIZ
+// ──────────────────────────────────
+async function startQuiz() {
+  if (loading) return;
+  loading = true;
+  setMode('quiz');
+  removeWelcome();
+  addMsg('user', '🧪 Quiz question දෙන්නකෝ!');
+
+  const prompt = `Generate a CCNA 200-301 exam-style multiple choice question about: ${TOPIC_CONTEXT[currentTopic]}.
+Make it realistic and exam-relevant.
+Return ONLY valid JSON, no markdown, no extra text:
+{"question":"...","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"A","explanation":"Explain why this is correct and why others are wrong. Mix Sinhala and English."}`;
+
+  const typing = addTyping();
+  setLoading(true);
+
+  try {
+    const reply = await callClaude([{ role: 'user', content: prompt }]);
+    typing.remove();
+    const match = reply.match(/\{[\s\S]*\}/);
+    if (match) {
+      const q = JSON.parse(match[0]);
+      addQuizCard(q);
+    } else {
+      addMsg('ai', reply);
+    }
+  } catch (e) {
+    typing.remove();
+    addMsg('ai', `⚠️ Error: ${e.message}`);
+  }
+
+  loading = false;
+  setLoading(false);
+}
+
+// ──────────────────────────────────
+//  DOM HELPERS
+// ──────────────────────────────────
+function removeWelcome() {
+  const w = document.getElementById('welcome-screen');
+  if (w) w.remove();
+}
+
+function addMsg(role, text) {
+  const area = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+
+  const av = document.createElement('div');
+  av.className = `avatar ${role}`;
+  av.textContent = role === 'ai' ? '🌐' : '👤';
+
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.innerHTML = formatText(text);
+
+  div.appendChild(av);
+  div.appendChild(bub);
+  area.appendChild(div);
+  scrollBottom();
+  return div;
+}
+
+function addTyping() {
+  const area = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className = 'typing-wrap';
+
+  const av = document.createElement('div');
+  av.className = 'avatar ai';
+  av.textContent = '🌐';
+
+  const bub = document.createElement('div');
+  bub.className = 'typing-bubble';
+  bub.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+  div.appendChild(av);
+  div.appendChild(bub);
+  area.appendChild(div);
+  scrollBottom();
+  return div;
+}
+
+function addQuizCard(q) {
+  const area = document.getElementById('chat-area');
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;gap:10px;animation:msgIn 0.3s ease;';
+
+  const av = document.createElement('div');
+  av.className = 'avatar ai';
+  av.textContent = '🌐';
+
+  const card = document.createElement('div');
+  card.className = 'quiz-card';
+
+  const qEl = document.createElement('div');
+  qEl.className = 'quiz-q';
+  qEl.textContent = '❓ ' + q.question;
+  card.appendChild(qEl);
+
+  const opts = document.createElement('div');
+  opts.className = 'quiz-opts';
+
+  const fb = document.createElement('div');
+  fb.style.display = 'none';
+
+  let answered = false;
+
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      if (answered) return;
+      answered = true;
+      const chose = opt.charAt(0);
+      const isOk = chose === q.answer;
+
+      opts.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = true;
+        if (b.textContent.charAt(0) === q.answer) b.classList.add('correct');
+      });
+      if (!isOk) btn.classList.add('wrong');
+
+      if (isOk) { correct++; document.getElementById('sc-c').textContent = correct; }
+      else { wrong++; document.getElementById('sc-w').textContent = wrong; }
+
+      fb.className = `quiz-feedback ${isOk ? 'correct' : 'wrong'}`;
+      fb.style.display = 'block';
+      fb.innerHTML = `
+        <div class="fb-label ${isOk ? 'c' : 'w'}">${isOk ? '✅ Correct!' : `❌ Wrong — Correct Answer: ${q.answer}`}</div>
+        <div class="fb-explain">${q.explanation}</div>
+        <button class="next-btn" onclick="startQuiz()">→ Next Question</button>
+      `;
+      scrollBottom();
+    };
+    opts.appendChild(btn);
+  });
+
+  card.appendChild(opts);
+  card.appendChild(fb);
+  wrap.appendChild(av);
+  wrap.appendChild(card);
+  area.appendChild(wrap);
+  scrollBottom();
+}
+
+function formatText(text) {
+  return text
+    .replace(/```([\w]*)\n?([\s\S]*?)```/g, (_, lang, code) =>
+      `<pre>${escHtml(code.trim())}</pre>`)
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function scrollBottom() {
+  const a = document.getElementById('chat-area');
+  setTimeout(() => a.scrollTop = a.scrollHeight, 50);
+}
+
+function setLoading(v) {
+  document.getElementById('send-btn').disabled = v;
+}
+
+function showToast(msg, dur = 3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', dur);
+}
+
+// ──────────────────────────────────
+//  UI CONTROLS
+// ──────────────────────────────────
+function doSend() {
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; inp.style.height = 'auto';
+  if (currentMode === 'quiz') startQuiz();
+  else sendChat(text);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    doSend();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+
+function setMode(m) {
+  currentMode = m;
+  document.getElementById('tab-chat').classList.toggle('active', m === 'chat');
+  document.getElementById('tab-quiz').classList.toggle('active', m === 'quiz');
+  const inp = document.getElementById('chat-input');
+  inp.placeholder = m === 'quiz'
+    ? 'Enter ඔබන්න — නව quiz question generate කරනවා...'
+    : 'CCNA ගැන ඕනෑ දෙයක් අහන්න... (Enter = send)';
+}
+
+function setTopic(id, label, el) {
+  currentTopic = id;
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const badge = document.getElementById('topic-badge');
+  badge.textContent = label;
+  badge.style.display = 'block';
+  if (window.innerWidth < 700) closeSidebar();
+}
+
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('open', sidebarOpen);
+  if (window.innerWidth < 700) {
+    document.getElementById('overlay').style.display = sidebarOpen ? 'block' : 'none';
+  }
+}
+
+function closeSidebar() {
+  sidebarOpen = false;
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').style.display = 'none';
+}
+
+function clearChat() {
+  chatHistory = [];
+  correct = 0; wrong = 0;
+  document.getElementById('sc-c').textContent = 0;
+  document.getElementById('sc-w').textContent = 0;
+  const area = document.getElementById('chat-area');
+  area.innerHTML = `
+    <div class="welcome" id="welcome-screen">
+      <div class="welcome-icon">🌐</div>
+      <div class="welcome-title">CCNA AI Tutor</div>
+      <div class="welcome-sub">ඔබේ personal CCNA tutor! Concepts, diagrams, quizzes, IOS commands — ඕනෑ දෙයක් AI ම explain කරනවා 🎯</div>
+      <div class="starter-chips">
+        <div class="chip" onclick="sendChat('OSI Model 7 layers explain කරන්න')">📚 OSI Model</div>
+        <div class="chip" onclick="sendChat('Subnetting step by step explain කරන්න')">🔢 Subnetting</div>
+        <div class="chip" onclick="sendChat('OSPF vs EIGRP difference explain කරන්න')">🗺️ OSPF vs EIGRP</div>
+        <div class="chip" onclick="sendChat('VLAN configure IOS commands')">🔀 VLAN Commands</div>
+        <div class="chip quiz-chip" onclick="startQuiz()">🧪 Quiz Start</div>
+      </div>
+      <div class="creator-watermark"><span>✨</span><span>Created by</span><span class="gold">KANCHANA ISHODHARA</span></div>
+    </div>`;
+  setMode('chat');
+  if (sidebarOpen) closeSidebar();
+}
+</script>
+</body>
+</html>
